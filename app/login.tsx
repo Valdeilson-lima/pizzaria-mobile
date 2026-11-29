@@ -8,16 +8,39 @@ import {
   View,
 } from "react-native";
 import { useState } from "react";
+import axios from "axios";
 import { Input } from "./componentes/input";
 import { Button } from "./componentes/button";
+import { useAuth } from "@/contexts/AuthContext";
+import { ApiErrorResponse } from "@/types";
 
 export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const { signIn } = useAuth();
 
-  function handleLogin() {
-    Alert.alert("Login", `Email: ${email}\nSenha: ${password}`);
+  async function handleLogin() {
+    if (!email.trim() || !password.trim()) {
+      Alert.alert("Erro", "Por favor, preencha todos os campos.");
+      return;
+    }
+
+    try {
+      setLoading(true);
+      await signIn(email, password);
+    } catch (error) {
+      const apiMessage = axios.isAxiosError<ApiErrorResponse>(error)
+        ? error.response?.data?.error || error.response?.data?.message
+        : undefined;
+
+      Alert.alert(
+        "Erro",
+        apiMessage || "Falha ao fazer login. Verifique suas credenciais."
+      );
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -41,6 +64,7 @@ export default function Login() {
             value={email}
             onChangeText={setEmail}
             keyboardType="email-address"
+            autoCapitalize="none"
           />
 
           <Input
@@ -55,7 +79,7 @@ export default function Login() {
           <Button
             title="Acessar"
             variant="primary"
-            loading={false}
+            loading={loading}
             onPress={handleLogin}
           />
         </View>

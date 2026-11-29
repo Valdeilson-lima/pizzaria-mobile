@@ -25,6 +25,7 @@ export function Button({
   const backgroundColor = variant === "primary" ? colors.green : colors.brand;
   return (
     <TouchableOpacity
+      disabled={disabled || loading}
       style={[
         { backgroundColor: backgroundColor },
         styles.button,
